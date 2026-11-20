@@ -18,6 +18,7 @@ const links: {
   // На мобильных «Библиотека» занимает слишком много места — оставляем иконку.
   { href: "/library", label: "Библиотека", hideOnMobile: false, short: "📚" },
   { href: "/stats", label: "Статистика", hideOnMobile: true, short: "📊" },
+  { href: "/account", label: "Аккаунт", hideOnMobile: false, short: "👤" },
 ];
 
 export default function Header() {
