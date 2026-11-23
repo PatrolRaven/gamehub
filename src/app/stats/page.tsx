@@ -10,7 +10,7 @@ export default function StatsPage() {
     <div className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="mb-2 text-3xl font-bold">Статистика</h1>
       <p className="mb-8 text-slate-400">
-        Личная статистика по вашей библиотеке. Данные хранятся в этом браузере.
+        Статистика по вашей библиотеке. История изменений хранится в этом браузере.
       </p>
       <StatsPanel />
     </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import LibrarySyncStatus from "@/components/LibrarySyncStatus";
 import LibraryList from "@/components/LibraryList";
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export default function LibraryPage() {
       <h1 className="mb-2 text-3xl font-bold">Библиотека</h1>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <p className="text-slate-400">
-          Личная коллекция игр со статусами. Список хранится в этом браузере.
+          Гостевая коллекция хранится в этом браузере. Библиотека аккаунта синхронизируется между устройствами.
         </p>
         <Link
           href="/stats"
@@ -21,6 +22,7 @@ export default function LibraryPage() {
           📊 Статистика
         </Link>
       </div>
+      <LibrarySyncStatus />
       <LibraryList />
     </div>
   );

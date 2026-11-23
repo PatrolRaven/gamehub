@@ -63,7 +63,15 @@ function TimeEditor({ slug, minutes }: { slug: string; minutes: number }) {
 
 // Управление библиотекой на странице игры: статус, личная оценка, время.
 export default function LibraryControls({ slug }: { slug: string }) {
-  const { getEntry, add, setStatus, remove, setRating } = useGameLibrary();
+  const { getEntry, add, setStatus, remove, setRating, status } = useGameLibrary();
+  if (status !== "ready") {
+    return (
+      <p role="status" className="text-sm text-slate-400">
+        {status === "loading" ? "Загрузка библиотеки…" : "Библиотека недоступна."}
+      </p>
+    );
+  }
+
   const entry = getEntry(slug);
 
   return (

@@ -1,13 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { getLibraryAccount, libraryLogout, subscribeLibrary } from "@/lib/useGameLibrary";
 
 // Выход: запрос удаляет серверную сессию и очищает cookie,
 // после чего обновляем серверные части страницы.
 
-export default function LogoutButton() {
+const getServerAccount = () => undefined;
+
+export default function LogoutButton({ children, userId }: { children?: React.ReactNode; userId?: string }) {
   const router = useRouter();
+  const account = useSyncExternalStore(subscribeLibrary, getLibraryAccount, getServerAccount);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -15,6 +19,7 @@ export default function LogoutButton() {
     if (pending) return;
     setPending(true);
     setError(null);
+    libraryLogout();
 
     try {
       const response = await fetch("/api/auth/logout", {
@@ -23,14 +28,14 @@ export default function LogoutButton() {
       });
 
       if (!response.ok) {
-        setError("Не удалось выйти. Попробуйте ещё раз.");
+        setError("Локальная библиотека скрыта. Не удалось завершить выход на сервере.");
         return;
       }
 
       router.replace("/");
       router.refresh();
     } catch {
-      setError("Нет связи с сервером. Попробуйте ещё раз.");
+      setError("Локальная библиотека скрыта. Повторите выход, когда появится связь.");
     } finally {
       setPending(false);
     }
@@ -38,6 +43,7 @@ export default function LogoutButton() {
 
   return (
     <div className="space-y-3">
+      {userId === account && children}
       <button
         type="button"
         onClick={handleLogout}

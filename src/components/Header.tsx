@@ -14,17 +14,17 @@ const links: {
   // На узких экранах «Главная» скрыта: на главную ведёт логотип.
   { href: "/", label: "Главная", hideOnMobile: true },
   { href: "/games", label: "Каталог", hideOnMobile: false },
-  { href: "/favorites", label: "Избранное", hideOnMobile: false },
+  { href: "/favorites", label: "Избранное", hideOnMobile: false, short: "♡" },
   // На мобильных «Библиотека» занимает слишком много места — оставляем иконку.
   { href: "/library", label: "Библиотека", hideOnMobile: false, short: "📚" },
-  { href: "/stats", label: "Статистика", hideOnMobile: true, short: "📊" },
+  { href: "/stats", label: "Статистика", hideOnMobile: false, short: "📊" },
   { href: "/account", label: "Аккаунт", hideOnMobile: false, short: "👤" },
 ];
 
 export default function Header() {
   const pathname = usePathname();
-  const { favorites } = useFavorites();
-  const { library } = useGameLibrary();
+  const { favorites, writeError } = useFavorites();
+  const { library, error, retry } = useGameLibrary();
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/80 backdrop-blur">
@@ -41,7 +41,7 @@ export default function Header() {
             Game<span className="text-violet-400">Hub</span>
           </span>
         </Link>
-        <nav className="flex items-center gap-1 text-sm">
+        <nav aria-label="Основная навигация" className="flex items-center gap-1 text-sm">
           {links.map((link) => {
             const active =
               link.href === "/"
@@ -59,8 +59,8 @@ export default function Header() {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 aria-label={link.short ? link.label : undefined}
-                className={`whitespace-nowrap rounded-lg px-2.5 py-2 transition-colors sm:px-3 ${
-                  link.hideOnMobile ? "hidden sm:block" : ""
+                className={`whitespace-nowrap rounded-lg px-2.5 py-2 transition-colors md:px-3 ${
+                  link.hideOnMobile ? "hidden md:block" : ""
                 } ${
                   active
                     ? "bg-white/10 text-white"
@@ -69,8 +69,8 @@ export default function Header() {
               >
                 {link.short ? (
                   <>
-                    <span className="hidden sm:inline">{link.label}</span>
-                    <span aria-hidden="true" className="sm:hidden">
+                    <span className="hidden md:inline">{link.label}</span>
+                    <span aria-hidden="true" className="md:hidden">
                       {link.short}
                     </span>
                   </>
@@ -78,7 +78,7 @@ export default function Header() {
                   link.label
                 )}
                 {count > 0 && (
-                  <span className="ml-1.5 rounded-full bg-violet-500 px-1.5 py-0.5 text-xs text-white">
+                  <span className="ml-0.5 rounded-full sm:ml-1.5 bg-violet-500 px-1.5 py-0.5 text-xs text-white">
                     {count}
                   </span>
                 )}
@@ -87,6 +87,15 @@ export default function Header() {
           })}
         </nav>
       </div>
+      {writeError && <p role="alert" className="px-4 py-2 text-center text-sm">{writeError}</p>}
+      {error && (
+        <div className="flex flex-wrap items-center justify-center gap-x-3 bg-slate-900 px-4 py-2 text-sm text-slate-200">
+          <p role="alert">{error}</p>
+          <button type="button" onClick={retry} className="underline">
+            Перечитать библиотеку
+          </button>
+        </div>
+      )}
     </header>
   );
 }

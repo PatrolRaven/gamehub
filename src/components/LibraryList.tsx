@@ -14,8 +14,16 @@ import {
 type Filter = LibraryStatus | "all";
 
 export default function LibraryList() {
-  const { library, setStatus, remove } = useGameLibrary();
+  const { library, setStatus, remove, status } = useGameLibrary();
   const [filter, setFilter] = useState<Filter>("all");
+
+  if (status !== "ready") {
+    return (
+      <p role="status" className="text-sm text-slate-400">
+        {status === "loading" ? "Загрузка библиотеки…" : "Библиотека недоступна."}
+      </p>
+    );
+  }
 
   const bySlug = new Map(library.map((entry) => [entry.slug, entry]));
   // Порядок как в каталоге; игры, которых больше нет в данных, не показываем.

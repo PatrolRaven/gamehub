@@ -1,6 +1,9 @@
+import { cookies } from "next/headers";
+import { LOGOUT_PENDING_COOKIE } from "@/lib/auth/logoutState";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import LibrarySyncStatus from "@/components/LibrarySyncStatus";
 import LogoutButton from "@/components/LogoutButton";
 import { getCurrentUser } from "@/lib/auth/session";
 import type { PublicUser } from "@/lib/auth/users";
@@ -14,8 +17,7 @@ export default function AccountPage() {
     <div className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="mb-2 text-3xl font-bold">Аккаунт</h1>
       <p className="mb-8 text-slate-400">
-        Избранное, библиотека и статистика остаются в этом браузере — аккаунт
-        пока их не синхронизирует.
+        Библиотека и избранное аккаунта синхронизируются между устройствами. История остаётся в этом браузере.
       </p>
       {/* Сессия читается на каждом запросе, поэтому содержимое
           стримится внутри Suspense (требование cacheComponents). */}
@@ -27,14 +29,21 @@ export default function AccountPage() {
 }
 
 async function AccountContent() {
-  let user: PublicUser | null = null;
+  let user: PublicUser | null;
 
   try {
     user = await getCurrentUser();
   } catch {
-    // База недоступна — считаем посетителя гостем, а не показываем
-    // внутреннюю ошибку. Подробности остаются в серверных логах.
-    user = null;
+    return <p role="status">Не удалось проверить аккаунт. Обновите страницу, когда появится связь.</p>;
+  }
+
+  if (!user && (await cookies()).get(LOGOUT_PENDING_COOKIE)?.value === "1") {
+    return (
+      <div className="rounded-2xl border border-white/10 p-5">
+        <p className="mb-4">Данные аккаунта скрыты. Завершите выход на сервере, когда появится связь.</p>
+        <LogoutButton />
+      </div>
+    );
   }
 
   if (!user) {
@@ -72,14 +81,15 @@ async function AccountContent() {
 
   return (
     <div className="rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-8">
-      <p className="text-sm text-slate-400">Вы вошли как</p>
-      <p className="mt-1 break-all text-xl font-semibold">{user.email}</p>
-      <p className="mt-1 text-sm text-slate-500">
-        Аккаунт создан {registeredAt}
-      </p>
-      <div className="mt-6">
-        <LogoutButton />
-      </div>
+      <LogoutButton userId={user.id}>
+        <div>
+          <p className="text-sm text-slate-400">Вы вошли как</p>
+          <p className="mt-1 break-all text-xl font-semibold">{user.email}</p>
+          <p className="mt-1 text-sm text-slate-500">Аккаунт создан {registeredAt}</p>
+        </div>
+        <LibrarySyncStatus />
+        <Link href="/favorites" className="block underline">Открыть избранное</Link>
+      </LogoutButton>
     </div>
   );
 }

@@ -25,7 +25,15 @@ function formatDate(at: number): string {
 }
 
 export default function StatsPanel() {
-  const { library, history } = useGameLibrary();
+  const { library, history, status } = useGameLibrary();
+
+  if (status !== "ready") {
+    return (
+      <p role="status" className="text-sm text-slate-400">
+        {status === "loading" ? "Загрузка библиотеки…" : "Библиотека недоступна."}
+      </p>
+    );
+  }
 
   const counts = { want: 0, playing: 0, completed: 0, dropped: 0 };
   let totalMinutes = 0;

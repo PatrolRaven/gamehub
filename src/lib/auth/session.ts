@@ -1,4 +1,5 @@
 import "server-only";
+import { LOGOUT_PENDING_COOKIE } from "./logoutState";
 import { cookies } from "next/headers";
 import { getDb } from "@/lib/db";
 import type { PublicUser } from "./users";
@@ -56,6 +57,7 @@ export async function createSession(userId: string): Promise<void> {
   `;
 
   const store = await cookies();
+  store.set({ name: LOGOUT_PENDING_COOKIE, value: "", ...cookieOptions(), httpOnly: false, maxAge: 0 });
   store.set({
     name: SESSION_COOKIE_NAME,
     value: token,
@@ -68,6 +70,7 @@ export async function createSession(userId: string): Promise<void> {
 // сессию и возвращает только безопасные поля пользователя.
 export async function getCurrentUser(): Promise<PublicUser | null> {
   const store = await cookies();
+  if (store.get(LOGOUT_PENDING_COOKIE)?.value === "1") return null;
   const token = store.get(SESSION_COOKIE_NAME)?.value;
 
   if (!isValidSessionToken(token)) return null;
@@ -109,6 +112,7 @@ export async function destroyCurrentSession(): Promise<void> {
     `;
   }
 
+  store.set({ name: LOGOUT_PENDING_COOKIE, value: "", ...cookieOptions(), httpOnly: false, maxAge: 0 });
   store.set({
     name: SESSION_COOKIE_NAME,
     value: "",

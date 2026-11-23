@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { libraryLogin } from "@/lib/useGameLibrary";
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth/validation";
 
 // Одна форма на вход и регистрацию: отличается только адресом
@@ -67,6 +68,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         return;
       }
 
+      libraryLogin();
       // router.refresh() перерисовывает серверные части (шапку, /account),
       // чтобы они увидели новую сессию.
       router.replace("/account");
