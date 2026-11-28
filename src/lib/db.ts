@@ -39,7 +39,7 @@ export type DbCheck =
   | { ok: false; reason: "not_configured" | "unavailable" };
 
 // Безопасная проверка соединения: SELECT 1.
-// Наружу отдаётся только факт успеха, подробности — в серверный лог.
+// Наружу и в лог отдаётся только общий статус.
 export async function checkDatabase(): Promise<DbCheck> {
   if (!isDatabaseConfigured()) return { ok: false, reason: "not_configured" };
 
@@ -47,11 +47,8 @@ export async function checkDatabase(): Promise<DbCheck> {
     const sql = getDb();
     await sql`select 1`;
     return { ok: true };
-  } catch (error) {
-    console.error(
-      "[db] health check failed:",
-      error instanceof Error ? error.message : "unknown error",
-    );
+  } catch {
+    console.error("[db] health check failed");
     return { ok: false, reason: "unavailable" };
   }
 }

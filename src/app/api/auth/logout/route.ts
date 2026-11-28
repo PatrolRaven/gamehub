@@ -13,13 +13,8 @@ export async function POST(request: Request) {
   try {
     await destroyCurrentSession();
     return jsonResponse({ ok: true }, 200);
-  } catch (error) {
-    // Сессия могла быть уже удалена — cookie всё равно очищена выше,
-    // но если ошибка была на этом шаге, сообщаем обезличенно.
-    console.error(
-      "[auth] logout failed:",
-      error instanceof Error ? error.message : "unknown error",
-    );
+  } catch {
+    console.error("[auth] logout unavailable");
     return jsonResponse(
       { error: "Не удалось выполнить выход. Попробуйте позже." },
       500,

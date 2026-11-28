@@ -7,7 +7,12 @@ import {
   accountScope,
   applyOperation,
   guestImports,
-  MAX_OPERATIONS,
+  makeOperation,
+  nextOperation,
+  isField,
+  refreshConflict,
+  type OperationResult,
+  type LibraryConflict,
   reconcileLibrary,
   VALID_STATUSES,
   type LibraryChange,
@@ -99,6 +104,11 @@ function parseEntries(raw: string | null): LibraryEntry[] {
       status: record.status,
       addedAt: typeof record.addedAt === "number" ? record.addedAt : 0,
     };
+    const versions = record.versions as Partial<NonNullable<LibraryEntry["versions"]>> | undefined;
+    if (versions && typeof versions.status === "string" && typeof versions.rating === "string" &&
+        typeof versions.minutes === "string") {
+      entry.versions = { status: versions.status, rating: versions.rating, minutes: versions.minutes };
+    }
     const rating = record.rating;
     if (
       typeof rating === "number" &&
@@ -150,6 +160,8 @@ interface LibraryData {
   history: HistoryEvent[];
   queue?: LibraryOperation[];
   syncVersion?: number;
+  server?: LibraryEntry[];
+  conflicts?: LibraryConflict[];
 }
 
 interface Snapshot extends Pick<LibraryData, "library" | "history"> {
@@ -158,6 +170,7 @@ interface Snapshot extends Pick<LibraryData, "library" | "history"> {
   account: boolean;
   canImport: boolean;
   pendingCount: number;
+  conflicts: LibraryConflict[];
   syncError: string | null;
 }
 
@@ -171,6 +184,7 @@ const INITIAL: Snapshot = {
   account: false,
   canImport: false,
   pendingCount: 0,
+  conflicts: [],
   syncError: null,
 };
 let snapshot = INITIAL;
@@ -316,7 +330,8 @@ async function showLibrary(user: string | null, data: LibraryData, version: numb
     error: null,
     account: user !== null,
     canImport: guest !== null && guestImports(guest.library, data.library).length > 0,
-    pendingCount: data.queue?.length ?? 0,
+    pendingCount: (data.queue?.length ?? 0) - (data.conflicts?.length ?? 0),
+    conflicts: data.conflicts ?? [],
     syncError: snapshot.syncError,
   });
 }
@@ -394,7 +409,8 @@ async function synchronize() {
   try {
     if (!confirmed) throw new Error("Offline");
     const current = await accessLibrary(scope);
-    const sent = (current.queue ?? []).slice(0, MAX_OPERATIONS);
+    const sent = nextOperation(current.queue ?? [], current.conflicts ?? []);
+    let conflict: LibraryConflict | undefined;
     const headers = { "x-gamehub-account": user, "Content-Type": "application/json" };
     const checkResponse = (response: Response) => {
       if (response.status === 401 || response.status === 409) {
@@ -408,12 +424,22 @@ async function synchronize() {
     };
 
     if (version !== generation || readAccountMarker() !== user) return;
-    if (sent.length) {
-      checkResponse(await request("/api/library", {
-        method: "POST",
-        headers,
-        body: JSON.stringify(sent),
-      }));
+    if (sent) {
+      const posted = await request("/api/library", {
+        method: "POST", headers, body: JSON.stringify([sent]),
+      });
+      if (posted.status === 409) {
+        const body = await posted.json();
+        if (body.error === "account_changed") checkResponse(posted);
+        const result = body.results?.[0] as OperationResult | undefined;
+        if (result?.id !== sent.id ||
+          (result.error !== "field_conflict" && result.error !== "operation_id_reused" && result.error !== "legacy_receipt")) {
+          throw new Error("Invalid conflict response");
+        }
+        conflict = { ...result, operation: sent, localEntry: current.library.find(entry => entry.slug === sent.slug) };
+      } else {
+        checkResponse(posted);
+      }
     }
     if (version !== generation || readAccountMarker() !== user) return;
     const response = await request("/api/library", { headers });
@@ -421,7 +447,7 @@ async function synchronize() {
     const result = (await response.json()) as { library: LibraryEntry[] };
     if (!Array.isArray(result.library)) throw new Error("Invalid library response");
     const server = parseEntries(JSON.stringify(result.library));
-    const acknowledged = new Set(sent.map(({ id }) => id));
+    const acknowledged = new Set(sent && !conflict ? [sent.id] : []);
 
     pending = pending.then(async () => {
       if (version !== generation || readAccountMarker() !== user) return;
@@ -430,21 +456,28 @@ async function synchronize() {
         // Another tab may have already reconciled a newer server response.
         if (latest.syncVersion !== current.syncVersion) return latest;
         const next = reconcileLibrary(server, latest.queue ?? [], acknowledged);
+        const conflicts = latest.conflicts ?? [];
+        const retained = conflict && next.queue.some(op => op.id === conflict?.id)
+          ? [...conflicts.filter(item => item.id !== conflict?.id), conflict]
+          : conflicts;
+        const refreshed = retained.map(item => refreshConflict(item, server));
         if (
-          latest.syncVersion !== undefined && sent.length === 0 &&
-          JSON.stringify(next.library) === JSON.stringify(latest.library)
+          latest.syncVersion !== undefined && !sent &&
+          JSON.stringify(server) === JSON.stringify(latest.server) &&
+          refreshed.every((item, index) => item === conflicts[index])
         ) {
           return latest;
         }
         changed = true;
-        return { ...latest, ...next, syncVersion: (latest.syncVersion ?? 0) + 1 };
+        return { ...latest, ...next, server, conflicts: refreshed,
+          syncVersion: (latest.syncVersion ?? 0) + 1 };
       });
       if (changed) channel?.postMessage("data");
       await showLibrary(user, data, version);
       if (version === generation && snapshot.syncError) {
         publish({ ...snapshot, syncError: null });
       }
-      if (sent.length && data.queue?.length) syncRequested = true;
+      if (sent && nextOperation(data.queue ?? [], data.conflicts ?? [])) syncRequested = true;
     }).catch(() => {
       if (version === generation) {
         publish({ ...snapshot, syncError: "Не удалось сохранить результат синхронизации." });
@@ -530,7 +563,8 @@ function changeLibrary(makeChange: (data: LibraryData) => LibraryChange) {
   const account = activeUser != null;
   enqueue((data) => {
     const change = makeChange(data);
-    const library = applyOperation(data.library, change);
+    const op = account ? makeOperation(change, data.library, crypto.randomUUID()) : undefined;
+    const library = applyOperation(data.library, op ?? change);
     if (library === data.library) return data;
     let history = data.history;
     const { kind, slug } = change;
@@ -542,7 +576,7 @@ function changeLibrary(makeChange: (data: LibraryData) => LibraryChange) {
       ...data,
       library,
       history: history.slice(0, HISTORY_LIMIT),
-      queue: account ? [...(data.queue ?? []), { ...change, id: crypto.randomUUID() }] : undefined,
+      queue: op ? [...(data.queue ?? []), op] : undefined,
     };
   });
 }
@@ -592,13 +626,50 @@ async function importGuest() {
     const changes = guestImports(guest.library, data.library);
     if (!changes.length) return data;
     const at = Date.now();
+    const operations = changes.map(change => makeOperation(change, data.library, crypto.randomUUID()));
     const history = changes.map(({ slug }): HistoryEvent => ({ type: "added", slug, at }));
     return {
       ...data,
-      library: changes.reduce(applyOperation, data.library),
+      library: operations.reduce(applyOperation, data.library),
       history: [...history, ...data.history].slice(0, HISTORY_LIMIT),
-      queue: [...(data.queue ?? []), ...changes.map((change) => ({ ...change, id: crypto.randomUUID() }))],
+      queue: [...(data.queue ?? []), ...operations],
     };
+  });
+}
+
+function resolveConflict(id: string, useLocal: boolean, seenVersion?: string | null) {
+  if (activeUser == null) return;
+  enqueue(data => {
+    const conflict = data.conflicts?.find(item => item.id === id);
+    if (!conflict || !data.server) return data;
+    if (useLocal && conflict.version !== seenVersion) return data;
+    const op = conflict.operation;
+    const queue = (data.queue ?? []).slice();
+    const index = queue.findIndex(item => item.id === id);
+    if (index < 0) return data;
+    let replacement: LibraryOperation | undefined;
+    if (!useLocal) {
+      queue.splice(index, 1);
+    } else if (isField(op.kind) && conflict.version === null) {
+      if (!conflict.localEntry) return data;
+      const entry = applyOperation([conflict.localEntry], op)[0];
+      replacement = { kind: "add", slug: op.slug, entry, id: crypto.randomUUID() };
+    } else {
+      replacement = { ...op, id: crypto.randomUUID() };
+      if (isField(op.kind) && conflict.version) replacement.expectedVersion = conflict.version;
+    }
+    if (replacement) {
+      queue[index] = replacement;
+      for (let i = index + 1; i < queue.length; i++) {
+        const dependent = queue[i];
+        // These edits were held behind the conflict and have never been sent.
+        if (dependent.slug === op.slug && dependent.expectedVersion === id) {
+          queue[i] = { ...dependent, expectedVersion: replacement.id };
+        }
+      }
+    }
+    return { ...data, queue, library: queue.reduce(applyOperation, data.server),
+      conflicts: data.conflicts?.filter(item => item.id !== id), syncVersion: (data.syncVersion ?? 0) + 1 };
   });
 }
 
@@ -619,6 +690,7 @@ export function useGameLibrary() {
     setMinutes,
     getEntry,
     importGuest,
+    resolveConflict,
     retry: refresh,
   };
 }

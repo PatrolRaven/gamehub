@@ -1,3 +1,4 @@
+import { limitAuthRequest } from "@/lib/auth/rateLimit";
 import { isSameOriginRequest } from "@/lib/auth/csrf";
 import {
   INVALID_REQUEST_MESSAGE,
@@ -19,6 +20,9 @@ export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) {
     return jsonResponse({ error: REJECTED_ORIGIN_MESSAGE }, 403);
   }
+
+  const limited = await limitAuthRequest(request);
+  if (limited) return limited;
 
   const credentials = await readCredentials(request);
   if (!credentials) {
@@ -53,12 +57,8 @@ export async function POST(request: Request) {
 
     await createSession(created.user.id);
     return jsonResponse({ user: created.user }, 201);
-  } catch (error) {
-    // Наружу — обезличенный текст, подробности только в серверный лог.
-    console.error(
-      "[auth] registration failed:",
-      error instanceof Error ? error.message : "unknown error",
-    );
+  } catch {
+    console.error("[auth] registration unavailable");
     return jsonResponse(
       { error: "Не удалось создать аккаунт. Попробуйте позже." },
       500,

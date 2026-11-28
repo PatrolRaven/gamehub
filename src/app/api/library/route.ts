@@ -1,8 +1,8 @@
 import { isSameOriginRequest } from "@/lib/auth/csrf";
-import { jsonResponse } from "@/lib/auth/http";
+import { jsonResponse, readJson } from "@/lib/auth/http";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { matchesAccount, parseOperations } from "@/lib/libraryModel";
+import { matchesAccount, parseOperations, type OperationResult } from "@/lib/libraryModel";
 
 async function withAccount(request: Request, action: (userId: string) => Promise<Response>) {
   try {
@@ -21,7 +21,8 @@ export async function GET(request: Request) {
   return withAccount(request, async (userId) => {
     const sql = getDb();
     const library = await sql`
-      select slug, status, added_at::float8 as "addedAt", rating, minutes
+      select slug, status, added_at::float8 as "addedAt", rating, minutes,
+        jsonb_build_object('status', status_version, 'rating', rating_version, 'minutes', minutes_version) as versions
       from library_entries where user_id = ${userId}
       order by added_at, slug
     `;
@@ -32,11 +33,15 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) return jsonResponse({ error: "origin" }, 403);
   return withAccount(request, async (userId) => {
-    const operations = parseOperations(await request.json().catch(() => null));
+    const operations = parseOperations(await readJson(request, 32_000));
     if (!operations) return jsonResponse({ error: "invalid_operations" }, 400);
 
     const sql = getDb();
-    await sql`select apply_library_operations(${userId}::uuid, ${JSON.stringify(operations)}::jsonb)`;
-    return jsonResponse({ ok: true }, 200);
+    const rows = (await sql`select apply_library_operations_v2(${userId}::uuid, ${JSON.stringify(operations)}::jsonb) as results`) as { results: OperationResult[] }[];
+    const results = rows[0].results;
+    const conflict = results.find(result => result.error);
+    return conflict
+      ? jsonResponse({ error: conflict.error, results }, 409)
+      : jsonResponse({ ok: true, results }, 200);
   });
 }

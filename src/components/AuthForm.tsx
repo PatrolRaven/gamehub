@@ -157,6 +157,12 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           {copy.switchLabel}
         </Link>
       </p>
+      <div className="mt-4 border-t border-white/10 pt-4 text-sm">
+        <Link href="/library" className="text-violet-300 underline hover:text-violet-200">
+          Открыть гостевую библиотеку
+        </Link>
+        <p className="mt-1 text-slate-400">Гостевые игры и избранное сохраняются только в этом браузере.</p>
+      </div>
     </div>
   );
 }

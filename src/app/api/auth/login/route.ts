@@ -1,3 +1,4 @@
+import { finishLogin, limitAuthRequest, reserveLogin } from "@/lib/auth/rateLimit";
 import { isSameOriginRequest } from "@/lib/auth/csrf";
 import {
   INVALID_REQUEST_MESSAGE,
@@ -20,6 +21,9 @@ export async function POST(request: Request) {
     return jsonResponse({ error: REJECTED_ORIGIN_MESSAGE }, 403);
   }
 
+  const limited = await limitAuthRequest(request);
+  if (limited) return limited;
+
   const credentials = await readCredentials(request);
   if (!credentials) {
     return jsonResponse({ error: INVALID_REQUEST_MESSAGE }, 400);
@@ -38,21 +42,21 @@ export async function POST(request: Request) {
     return jsonResponse({ error: "Введите email и пароль." }, 400);
   }
 
+  let attempt: { key: string; id: string } | undefined;
   try {
+    const reservation = await reserveLogin(email);
+    if (reservation.response) return reservation.response;
+    attempt = reservation;
     const user = await findUserWithHashByEmail(email);
-
-    if (!user) {
-      // Считаем scrypt вхолостую, чтобы время ответа не выдавало
-      // отсутствие аккаунта.
-      await verifyPassword(password, await getTimingEqualizerHash());
+    const matches = await verifyPassword(password, user?.passwordHash ?? await getTimingEqualizerHash());
+    if (!user || !matches) {
+      await finishLogin(attempt.key, attempt.id, "failure");
+      attempt = undefined;
       return jsonResponse({ error: LOGIN_FAILED }, 401);
     }
 
-    const passwordMatches = await verifyPassword(password, user.passwordHash);
-    if (!passwordMatches) {
-      return jsonResponse({ error: LOGIN_FAILED }, 401);
-    }
-
+    await finishLogin(attempt.key, attempt.id, "success");
+    attempt = undefined;
     await createSession(user.id);
 
     // Наружу уходят только безопасные поля — без хеша пароля.
@@ -66,11 +70,11 @@ export async function POST(request: Request) {
       },
       200,
     );
-  } catch (error) {
-    console.error(
-      "[auth] login failed:",
-      error instanceof Error ? error.message : "unknown error",
-    );
+  } catch {
+    // Remove only a pending reservation. A failed cleanup expires with the window.
+    if (attempt) await finishLogin(attempt.key, attempt.id, "cancel").catch(() => {});
+
+    console.error("[auth] login unavailable");
     return jsonResponse(
       { error: "Не удалось выполнить вход. Попробуйте позже." },
       500,

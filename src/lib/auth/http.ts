@@ -12,7 +12,29 @@ export function jsonResponse(body: unknown, status: number) {
   });
 }
 
-const MAX_BODY_BYTES = 8_000;
+export async function readJson(request: Request, maxBytes: number): Promise<unknown> {
+  if (!request.body || Number(request.headers.get("content-length")) > maxBytes) return null;
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let bytes = 0;
+  let body = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return JSON.parse(body + decoder.decode());
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        void reader.cancel().catch(() => {});
+        return null;
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+  } catch {
+    return null;
+  } finally {
+    reader.releaseLock();
+  }
+}
 
 export type Credentials = { email: unknown; password: unknown };
 
@@ -21,17 +43,7 @@ export type Credentials = { email: unknown; password: unknown };
 export async function readCredentials(
   request: Request,
 ): Promise<Credentials | null> {
-  const contentLength = Number(request.headers.get("content-length") ?? "0");
-  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-    return null;
-  }
-
-  let data: unknown;
-  try {
-    data = await request.json();
-  } catch {
-    return null;
-  }
+  const data = await readJson(request, 8_000);
 
   if (typeof data !== "object" || data === null || Array.isArray(data)) {
     return null;

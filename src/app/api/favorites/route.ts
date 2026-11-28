@@ -1,5 +1,5 @@
 import { isSameOriginRequest } from "@/lib/auth/csrf";
-import { jsonResponse } from "@/lib/auth/http";
+import { jsonResponse, readJson } from "@/lib/auth/http";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { parseFavoriteChange } from "@/lib/favoritesModel";
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) return jsonResponse({ error: "origin" }, 403);
   return withAccount(request, async (userId) => {
-    const change = parseFavoriteChange(await request.json().catch(() => null));
+    const change = parseFavoriteChange(await readJson(request, 32_000));
     if (!change) return jsonResponse({ error: "invalid_change" }, 400);
     const sql = getDb();
     if (change.favorite) {
