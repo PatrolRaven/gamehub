@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
-// Галерея скриншотов игры: большое изображение + лента миниатюр + lightbox.
+// Галерея оригинальных иллюстраций игры: большое изображение + лента миниатюр + lightbox.
 // Компонент ничего не знает о конкретной игре — получает только список путей
-// вида "/screenshots/the-witcher-3/01.jpg" (файлы лежат в public/).
+// вида "/game-art/the-witcher-3/scene-01.svg" (файлы лежат в public/).
 const FOCUSABLE =
   'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -96,7 +96,7 @@ export default function ScreenshotGallery({
     };
   }, [open, close, go]);
 
-  // Нет скриншотов — секции нет вовсе.
+  // Нет иллюстраций — секции нет вовсе.
   if (total === 0) return null;
 
   const openViewer = () => {
@@ -113,7 +113,7 @@ export default function ScreenshotGallery({
       className={`mt-10 ${className}`.trim()}
     >
       <h2 id={headingId} className="mb-3 text-xl font-bold">
-        Скриншоты
+        Иллюстрации
       </h2>
 
       <div className="rounded-2xl border border-white/10 bg-slate-900 p-3 sm:p-4">
@@ -121,12 +121,12 @@ export default function ScreenshotGallery({
           ref={triggerRef}
           type="button"
           onClick={openViewer}
-          aria-label={`Открыть скриншот ${active + 1} из ${total} на весь экран`}
+          aria-label={`Открыть иллюстрацию ${active + 1} из ${total} на весь экран`}
           className="group relative block aspect-video w-full cursor-zoom-in overflow-hidden rounded-xl bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
         >
           {currentFailed ? (
             <span className="absolute inset-0 grid place-items-center px-4 text-center text-sm text-slate-400">
-              Не удалось загрузить изображение
+              Не удалось загрузить иллюстрацию
             </span>
           ) : (
             <Image
@@ -147,7 +147,7 @@ export default function ScreenshotGallery({
 
         <ul
           className="mt-3 flex gap-2 overflow-x-auto pb-1 sm:gap-3"
-          aria-label="Миниатюры скриншотов"
+          aria-label="Миниатюры иллюстраций"
         >
           {screenshots.map((src, index) => {
             const isActive = index === active;
@@ -156,7 +156,7 @@ export default function ScreenshotGallery({
                 <button
                   type="button"
                   onClick={() => setActive(index)}
-                  aria-label={`Показать скриншот ${index + 1} из ${total}`}
+                  aria-label={`Показать иллюстрацию ${index + 1} из ${total}`}
                   aria-current={isActive ? "true" : undefined}
                   className={`relative block h-16 w-24 overflow-hidden rounded-lg border-2 bg-black transition sm:h-20 sm:w-32 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 ${
                     isActive
@@ -192,7 +192,7 @@ export default function ScreenshotGallery({
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
-          aria-label={`Просмотр скриншотов: ${title}`}
+          aria-label={`Просмотр иллюстраций: ${title}`}
           className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6"
         >
           {/* Отдельный фон: клик по нему закрывает, клик по изображению и кнопкам — нет. */}
@@ -207,7 +207,7 @@ export default function ScreenshotGallery({
             <div className="pointer-events-auto relative aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black">
               {currentFailed ? (
                 <span className="absolute inset-0 grid place-items-center px-4 text-center text-sm text-slate-400">
-                  Не удалось загрузить изображение
+                  Не удалось загрузить иллюстрацию
                 </span>
               ) : (
                 <Image
@@ -225,7 +225,7 @@ export default function ScreenshotGallery({
                 <button
                   type="button"
                   onClick={() => go(-1)}
-                  aria-label="Предыдущий скриншот"
+                  aria-label="Предыдущая иллюстрация"
                   className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 text-xl text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
                 >
                   ‹
@@ -241,7 +241,7 @@ export default function ScreenshotGallery({
                 <button
                   type="button"
                   onClick={() => go(1)}
-                  aria-label="Следующий скриншот"
+                  aria-label="Следующая иллюстрация"
                   className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 text-xl text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
                 >
                   ›

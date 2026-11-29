@@ -23,13 +23,13 @@ export interface Game {
   description: string;
   // Пара цветов для градиентной обложки-заглушки
   cover: [string, string];
-  // Необязательная обложка: путь к файлу в public/, например
-  // "/covers/the-witcher-3.jpg" (рекомендуется 16:9, ~1280×720).
+  // Необязательная оригинальная иллюстрация обложки: путь в public/, например
+  // "/game-art/the-witcher-3/cover.svg" (оригинальная абстрактная иллюстрация).
   // Без поля или при ошибке загрузки показывается градиент.
   image?: string;
-  // Необязательные скриншоты: пути к файлам в public/, например
-  // ["/screenshots/the-witcher-3/01.jpg", "/screenshots/the-witcher-3/02.jpg"]
-  // (рекомендуется 16:9, ~1920×1080). Если поля нет или массив пуст —
+  // Необязательные оригинальные иллюстрации галереи: пути к файлам в public/, например
+  // ["/game-art/the-witcher-3/scene-01.svg", "/game-art/the-witcher-3/scene-02.svg"]
+  // (рекомендуется 16:9). Если поля нет или массив пуст —
   // секция галереи на странице игры не отображается.
   screenshots?: string[];
 }
@@ -51,12 +51,12 @@ export const games: Game[] = [
   {
     slug: "the-witcher-3",
     title: "Ведьмак 3: Дикая Охота",
-    image: "/covers/the-witcher-3.jpg",
+    image: "/game-art/the-witcher-3/cover.svg",
     screenshots: [
-      "/screenshots/the-witcher-3/01.jpg",
-      "/screenshots/the-witcher-3/02.jpg",
-      "/screenshots/the-witcher-3/03.jpg",
-      "/screenshots/the-witcher-3/04.jpg",
+      "/game-art/the-witcher-3/scene-01.svg",
+      "/game-art/the-witcher-3/scene-02.svg",
+      "/game-art/the-witcher-3/scene-03.svg",
+      "/game-art/the-witcher-3/scene-04.svg",
     ],
     genres: ["RPG", "Приключения"],
     platforms: ["PC", "PlayStation", "Xbox", "Switch"],
@@ -70,12 +70,12 @@ export const games: Game[] = [
   {
     slug: "cyberpunk-2077",
     title: "Cyberpunk 2077",
-    image: "/covers/cyberpunk-2077.jpg",
+    image: "/game-art/cyberpunk-2077/cover.svg",
     screenshots: [
-      "/screenshots/cyberpunk-2077/01.jpg",
-      "/screenshots/cyberpunk-2077/02.jpg",
-      "/screenshots/cyberpunk-2077/03.jpg",
-      "/screenshots/cyberpunk-2077/04.jpg",
+      "/game-art/cyberpunk-2077/scene-01.svg",
+      "/game-art/cyberpunk-2077/scene-02.svg",
+      "/game-art/cyberpunk-2077/scene-03.svg",
+      "/game-art/cyberpunk-2077/scene-04.svg",
     ],
     genres: ["RPG", "Экшен", "Шутер"],
     platforms: ["PC", "PlayStation", "Xbox"],
@@ -89,12 +89,12 @@ export const games: Game[] = [
   {
     slug: "elden-ring",
     title: "Elden Ring",
-    image: "/covers/elden-ring.jpg",
+    image: "/game-art/elden-ring/cover.svg",
     screenshots: [
-      "/screenshots/elden-ring/01.jpg",
-      "/screenshots/elden-ring/02.jpg",
-      "/screenshots/elden-ring/03.jpg",
-      "/screenshots/elden-ring/04.jpg",
+      "/game-art/elden-ring/scene-01.svg",
+      "/game-art/elden-ring/scene-02.svg",
+      "/game-art/elden-ring/scene-03.svg",
+      "/game-art/elden-ring/scene-04.svg",
     ],
     genres: ["RPG", "Экшен"],
     platforms: ["PC", "PlayStation", "Xbox"],
@@ -108,12 +108,12 @@ export const games: Game[] = [
   {
     slug: "civilization-6",
     title: "Sid Meier's Civilization VI",
-    image: "/covers/civilization-6.jpg",
+    image: "/game-art/civilization-6/cover.svg",
     screenshots: [
-      "/screenshots/civilization-6/01.jpg",
-      "/screenshots/civilization-6/02.jpg",
-      "/screenshots/civilization-6/03.jpg",
-      "/screenshots/civilization-6/04.jpg",
+      "/game-art/civilization-6/scene-01.svg",
+      "/game-art/civilization-6/scene-02.svg",
+      "/game-art/civilization-6/scene-03.svg",
+      "/game-art/civilization-6/scene-04.svg",
     ],
     genres: ["Стратегия"],
     platforms: ["PC", "PlayStation", "Xbox", "Switch"],
@@ -127,12 +127,12 @@ export const games: Game[] = [
   {
     slug: "doom-eternal",
     title: "DOOM Eternal",
-    image: "/covers/doom-eternal.jpg",
+    image: "/game-art/doom-eternal/cover.svg",
     screenshots: [
-      "/screenshots/doom-eternal/01.jpg",
-      "/screenshots/doom-eternal/02.jpg",
-      "/screenshots/doom-eternal/03.jpg",
-      "/screenshots/doom-eternal/04.jpg",
+      "/game-art/doom-eternal/scene-01.svg",
+      "/game-art/doom-eternal/scene-02.svg",
+      "/game-art/doom-eternal/scene-03.svg",
+      "/game-art/doom-eternal/scene-04.svg",
     ],
     genres: ["Шутер", "Экшен"],
     platforms: ["PC", "PlayStation", "Xbox", "Switch"],
@@ -146,12 +146,12 @@ export const games: Game[] = [
   {
     slug: "hollow-knight",
     title: "Hollow Knight",
-    image: "/covers/hollow-knight.jpg",
+    image: "/game-art/hollow-knight/cover.svg",
     screenshots: [
-      "/screenshots/hollow-knight/01.jpg",
-      "/screenshots/hollow-knight/02.jpg",
-      "/screenshots/hollow-knight/03.jpg",
-      "/screenshots/hollow-knight/04.jpg",
+      "/game-art/hollow-knight/scene-01.svg",
+      "/game-art/hollow-knight/scene-02.svg",
+      "/game-art/hollow-knight/scene-03.svg",
+      "/game-art/hollow-knight/scene-04.svg",
     ],
     genres: ["Инди", "Приключения", "Экшен"],
     platforms: ["PC", "PlayStation", "Xbox", "Switch"],
@@ -165,12 +165,12 @@ export const games: Game[] = [
   {
     slug: "forza-horizon-5",
     title: "Forza Horizon 5",
-    image: "/covers/forza-horizon-5.jpg",
+    image: "/game-art/forza-horizon-5/cover.svg",
     screenshots: [
-      "/screenshots/forza-horizon-5/01.jpg",
-      "/screenshots/forza-horizon-5/02.jpg",
-      "/screenshots/forza-horizon-5/03.jpg",
-      "/screenshots/forza-horizon-5/04.jpg",
+      "/game-art/forza-horizon-5/scene-01.svg",
+      "/game-art/forza-horizon-5/scene-02.svg",
+      "/game-art/forza-horizon-5/scene-03.svg",
+      "/game-art/forza-horizon-5/scene-04.svg",
     ],
     genres: ["Гонки", "Симулятор"],
     platforms: ["PC", "Xbox"],
@@ -184,12 +184,12 @@ export const games: Game[] = [
   {
     slug: "stardew-valley",
     title: "Stardew Valley",
-    image: "/covers/stardew-valley.jpg",
+    image: "/game-art/stardew-valley/cover.svg",
     screenshots: [
-      "/screenshots/stardew-valley/01.jpg",
-      "/screenshots/stardew-valley/02.jpg",
-      "/screenshots/stardew-valley/03.jpg",
-      "/screenshots/stardew-valley/04.jpg",
+      "/game-art/stardew-valley/scene-01.svg",
+      "/game-art/stardew-valley/scene-02.svg",
+      "/game-art/stardew-valley/scene-03.svg",
+      "/game-art/stardew-valley/scene-04.svg",
     ],
     genres: ["Инди", "Симулятор"],
     platforms: ["PC", "PlayStation", "Xbox", "Switch"],
@@ -203,7 +203,7 @@ export const games: Game[] = [
   {
     slug: "zelda-totk",
     title: "The Legend of Zelda: Tears of the Kingdom",
-    image: "/covers/zelda-totk.jpg",
+    image: "/game-art/zelda-totk/cover.svg",
     genres: ["Приключения", "Экшен"],
     platforms: ["Switch"],
     rating: 4.9,
@@ -216,12 +216,12 @@ export const games: Game[] = [
   {
     slug: "counter-strike-2",
     title: "Counter-Strike 2",
-    image: "/covers/counter-strike-2.jpg",
+    image: "/game-art/counter-strike-2/cover.svg",
     screenshots: [
-      "/screenshots/counter-strike-2/01.jpg",
-      "/screenshots/counter-strike-2/02.jpg",
-      "/screenshots/counter-strike-2/03.jpg",
-      "/screenshots/counter-strike-2/04.jpg",
+      "/game-art/counter-strike-2/scene-01.svg",
+      "/game-art/counter-strike-2/scene-02.svg",
+      "/game-art/counter-strike-2/scene-03.svg",
+      "/game-art/counter-strike-2/scene-04.svg",
     ],
     genres: ["Шутер"],
     platforms: ["PC"],
@@ -235,12 +235,12 @@ export const games: Game[] = [
   {
     slug: "baldurs-gate-3",
     title: "Baldur's Gate 3",
-    image: "/covers/baldurs-gate-3.jpg",
+    image: "/game-art/baldurs-gate-3/cover.svg",
     screenshots: [
-      "/screenshots/baldurs-gate-3/01.jpg",
-      "/screenshots/baldurs-gate-3/02.jpg",
-      "/screenshots/baldurs-gate-3/03.jpg",
-      "/screenshots/baldurs-gate-3/04.jpg",
+      "/game-art/baldurs-gate-3/scene-01.svg",
+      "/game-art/baldurs-gate-3/scene-02.svg",
+      "/game-art/baldurs-gate-3/scene-03.svg",
+      "/game-art/baldurs-gate-3/scene-04.svg",
     ],
     genres: ["RPG", "Стратегия", "Приключения"],
     platforms: ["PC", "PlayStation", "Xbox"],
@@ -254,12 +254,12 @@ export const games: Game[] = [
   {
     slug: "microsoft-flight-simulator",
     title: "Microsoft Flight Simulator",
-    image: "/covers/microsoft-flight-simulator.jpg",
+    image: "/game-art/microsoft-flight-simulator/cover.svg",
     screenshots: [
-      "/screenshots/microsoft-flight-simulator/01.jpg",
-      "/screenshots/microsoft-flight-simulator/02.jpg",
-      "/screenshots/microsoft-flight-simulator/03.jpg",
-      "/screenshots/microsoft-flight-simulator/04.jpg",
+      "/game-art/microsoft-flight-simulator/scene-01.svg",
+      "/game-art/microsoft-flight-simulator/scene-02.svg",
+      "/game-art/microsoft-flight-simulator/scene-03.svg",
+      "/game-art/microsoft-flight-simulator/scene-04.svg",
     ],
     genres: ["Симулятор"],
     platforms: ["PC", "Xbox"],
@@ -272,13 +272,13 @@ export const games: Game[] = [
   },
 ];
 
-// Единое соглашение о путях к скриншотам: /screenshots/<slug>/<NN>.jpg
+// Оригинальные иллюстрации: /game-art/<slug>/scene-<NN>.svg
 // Каталог игры называется так же, как её slug.
-export const SCREENSHOTS_DIR = "/screenshots";
+export const GAME_ART_DIR = "/game-art";
 
-// screenshotPath("the-witcher-3", 1) → "/screenshots/the-witcher-3/01.jpg"
-export function screenshotPath(slug: string, number: number): string {
-  return `${SCREENSHOTS_DIR}/${slug}/${String(number).padStart(2, "0")}.jpg`;
+// illustrationPath("the-witcher-3", 1) → "/game-art/the-witcher-3/scene-01.svg"
+export function illustrationPath(slug: string, number: number): string {
+  return `${GAME_ART_DIR}/${slug}/scene-${String(number).padStart(2, "0")}.svg`;
 }
 
 export function getGameBySlug(slug: string): Game | undefined {

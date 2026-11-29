@@ -12,11 +12,11 @@ GameHub is a Russian-language full-stack portfolio application for discovering v
 
 To explore GameHub as a guest, open the catalog, add a game to your library or favorites, and visit the statistics page. Guest data stays in the current browser.
 
-![GameHub home page](docs/screenshots/home.png)
+![GameHub home page](docs/illustrations/home.png)
 
 ## Features
 
-- Game catalog with search by title or developer, genre and platform filters, sorting, game details and screenshots.
+- Game catalog with search by title or developer, genre and platform filters, sorting, game details and original illustrations.
 - Personal library with four playthrough statuses, ratings and playtime.
 - Favorites, library statistics and recent activity.
 - Email/password authentication and server-side sessions.
@@ -25,17 +25,13 @@ To explore GameHub as a guest, open the catalog, add a game to your library or f
 - Offline library edits with a persistent operation queue and synchronization when connectivity returns.
 - Responsive navigation and loading, empty and error states.
 
-## Screenshots
+## Interface previews
 
-| Catalog | Personal library |
+| Catalog | Game detail |
 | --- | --- |
-| ![Catalog](docs/screenshots/catalog.png) | ![Library](docs/screenshots/library.png) |
+| ![Catalog](docs/illustrations/catalog.png) | ![Game detail](docs/illustrations/game-detail.png) |
 
-### Statistics and activity
-
-![Statistics with demonstration data](docs/screenshots/statistics.png)
-
-Screenshots show the Russian-language interface and sample library data.
+Previews show the Russian-language interface and sample library data.
 
 ## Architecture
 

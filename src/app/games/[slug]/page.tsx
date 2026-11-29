@@ -146,7 +146,7 @@ export default async function GamePage({ params }: PageProps<"/games/[slug]">) {
         <p className="leading-relaxed text-slate-300">{game.description}</p>
       </section>
 
-      {/* Секция появляется только если в данных есть скриншоты. */}
+      {/* Секция появляется только если в данных есть иллюстрации. */}
       {game.screenshots && game.screenshots.length > 0 && (
         <ScreenshotGallery title={game.title} screenshots={game.screenshots} />
       )}
