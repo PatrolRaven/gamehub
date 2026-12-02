@@ -17,11 +17,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "GameHub — каталог видеоигр",
+    default: "GameHub — личная игровая библиотека",
     template: "%s · GameHub",
   },
   description:
-    "GameHub — находите новые игры, читайте описания и собирайте собственный список избранного.",
+    "GameHub — личная библиотека игр и трекер прогресса. Собирайте коллекцию, отмечайте прохождение и синхронизируйте данные между устройствами.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

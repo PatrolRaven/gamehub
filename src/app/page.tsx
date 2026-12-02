@@ -23,38 +23,46 @@ export default function Home() {
         <div className="relative mx-auto max-w-6xl px-4 py-14 sm:py-20">
           <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_1fr]">
             <div className="min-w-0">
-              <p className="inline-block rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1 text-sm text-violet-300">
-                Выбор редакции
-              </p>
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">
-                {featured.title}
+              <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
+                Личная библиотека игр и трекер прогресса
               </h1>
               <p className="mt-4 text-base text-slate-300 sm:text-lg">
-                {featured.description}
+                Отмечайте, во что играете, сохраняйте избранное и следите за
+                прогрессом. Начните без регистрации — гостевая коллекция
+                останется в этом браузере.
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <Link
-                  href={`/games/${featured.slug}`}
+                  href="/games"
                   className="rounded-xl bg-violet-600 px-6 py-3 text-center font-medium text-white transition-colors hover:bg-violet-500"
                 >
-                  Перейти к игре
+                  Открыть каталог
                 </Link>
                 <Link
-                  href="/games"
+                  href="/library"
                   className="rounded-xl border border-white/15 px-6 py-3 text-center font-medium text-slate-200 transition-colors hover:bg-white/5"
                 >
-                  В каталог
+                  Моя библиотека
                 </Link>
               </div>
               <p className="mt-4 text-sm text-slate-400">
-                {games.length} игр в каталоге
+                {games.length} игр в каталоге · синхронизация между устройствами для аккаунта
               </p>
             </div>
-            <GameCover
-              game={featured}
-              large
-              className="w-full aspect-video rounded-2xl border border-white/10"
-            />
+            <Link
+              href={`/games/${featured.slug}`}
+              aria-label={`Игра редакции: ${featured.title}`}
+              className="group relative block"
+            >
+              <span className="absolute left-4 top-4 z-10 rounded-full border border-white/15 bg-slate-950/75 px-3 py-1 text-sm text-slate-200 backdrop-blur">
+                Игра редакции
+              </span>
+              <GameCover
+                game={featured}
+                large
+                className="w-full aspect-video rounded-2xl border border-white/10 transition group-hover:border-violet-400/60"
+              />
+            </Link>
           </div>
         </div>
       </section>
